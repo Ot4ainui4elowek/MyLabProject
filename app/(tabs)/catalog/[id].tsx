@@ -3,13 +3,13 @@ import { Image, ScrollView, StyleSheet, View } from 'react-native'
 
 import { ThemedText } from '@/components/themed-text'
 import { ThemedView } from '@/components/themed-view'
-import { getProductById, Product } from './products'
 import { useColorScheme } from '@/hooks/use-color-scheme'
+import { getProductById, Product } from './products'
 
 export const unstable_settings = {
 	tabBarStyle: { display: 'none' },
 }
-
+console.log('123')
 export default function ProductDetails() {
 	const { id } = useLocalSearchParams<{ id: string }>()
 	const isDark = useColorScheme() === 'dark'
