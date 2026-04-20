@@ -1,24 +1,22 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { Stack } from 'expo-router'
+import { MD3LightTheme, PaperProvider } from 'react-native-paper'
+import { NotesProvider } from './NotesContext'
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+	return (
+		<PaperProvider theme={MD3LightTheme}>
+			<NotesProvider>
+				<Stack>
+					<Stack.Screen name='index' options={{ headerShown: false }} />
+					<Stack.Screen
+						name='add-note'
+						options={{
+							headerShown: false,
+							presentation: 'modal',
+						}}
+					/>
+				</Stack>
+			</NotesProvider>
+		</PaperProvider>
+	)
 }
