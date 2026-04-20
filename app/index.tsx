@@ -1,88 +1,66 @@
 import { useRouter } from 'expo-router'
-import { useMemo } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
-import { Appbar, Card, IconButton, Text } from 'react-native-paper'
+import { ActivityIndicator, Appbar, Card, Text } from 'react-native-paper'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useNotes } from './NotesContext'
+import { useUsers } from './UsersContext'
 
-export default function NotesScreen() {
+export default function UsersScreen() {
 	const router = useRouter()
-	const { notes, addNote, toggleDone, removeNote } = useNotes()
+	const { users, loading, error, fetchUsers, selectUser } = useUsers()
 
-	const stats = useMemo(
-		() => ({
-			total: notes.length,
-			completed: notes.filter(note => note.done).length,
-		}),
-		[notes],
-	)
+	const handleUserPress = (userId: number) => {
+		const user = users.find(u => u.id === userId)
+		if (user) {
+			selectUser(user)
+			router.push(`/details/${userId}`)
+		}
+	}
 
 	return (
 		<SafeAreaView style={styles.root}>
 			<Appbar.Header>
-				<Appbar.Content title='Заметки' />
-				<Appbar.Action
-					icon='plus'
-					onPress={() => router.push('/add-note')}
-					size={28}
-				/>
+				<Appbar.Content title='Пользователи' />
 			</Appbar.Header>
 
 			<View style={styles.container}>
-				<View style={styles.statsRow}>
-					<Card style={styles.statCard} mode='outlined'>
-						<Card.Content>
-							<Text variant='labelSmall'>Всего</Text>
-							<Text style={styles.statValue}>{stats.total}</Text>
-						</Card.Content>
-					</Card>
-					<Card style={styles.statCard} mode='outlined'>
-						<Card.Content>
-							<Text variant='labelSmall'>Выполнено</Text>
-							<Text style={styles.statValue}>{stats.completed}</Text>
-						</Card.Content>
-					</Card>
-				</View>
+				{error && (
+					<View style={styles.errorBlock}>
+						<Text style={styles.errorText}>Ошибка: {error}</Text>
+					</View>
+				)}
 
 				<FlatList
-					data={notes}
-					keyExtractor={item => item.id}
-					contentContainerStyle={styles.listContent}
-					ListEmptyComponent={
-						<View style={styles.emptyBlock}>
-							<Text style={styles.emptyText}>
-								Нет заметок. Нажмите + чтобы добавить.
-							</Text>
-						</View>
+					data={users}
+					keyExtractor={item => item.id.toString()}
+					refreshing={loading}
+					onRefresh={fetchUsers}
+					contentContainerStyle={
+						loading && users.length === 0 ? styles.centerContent : undefined
 					}
-					ItemSeparatorComponent={() => <View style={styles.separator} />}
+					ListEmptyComponent={
+						loading ? (
+							<View style={styles.center}>
+								<ActivityIndicator size='large' />
+								<Text style={styles.loadingText}>Загрузка...</Text>
+							</View>
+						) : (
+							<View style={styles.emptyBlock}>
+								<Text style={styles.emptyText}>Нет пользователей</Text>
+							</View>
+						)
+					}
 					renderItem={({ item }) => (
-						<Card style={styles.noteCard} mode='outlined'>
-							<Card.Title
-								title={item.text}
-								titleNumberOfLines={2}
-								titleStyle={item.done ? styles.noteDoneText : styles.noteText}
-								right={() => (
-									<View style={styles.rightActions}>
-										<IconButton
-											icon={
-												item.done
-													? 'checkbox-marked-circle'
-													: 'checkbox-blank-circle-outline'
-											}
-											size={24}
-											onPress={() => toggleDone(item.id)}
-										/>
-										<IconButton
-											icon='delete-outline'
-											size={24}
-											onPress={() => removeNote(item.id)}
-										/>
-									</View>
-								)}
-							/>
+						<Card
+							style={styles.userCard}
+							onPress={() => handleUserPress(item.id)}
+						>
+							<Card.Content>
+								<Text style={styles.userName}>{item.name}</Text>
+								<Text style={styles.userEmail}>{item.email}</Text>
+							</Card.Content>
 						</Card>
 					)}
+					ItemSeparatorComponent={() => <View style={styles.separator} />}
 				/>
 			</View>
 		</SafeAreaView>
@@ -96,53 +74,55 @@ const styles = StyleSheet.create({
 	},
 	container: {
 		flex: 1,
-		padding: 16,
+		padding: 12,
 	},
-	statsRow: {
-		flexDirection: 'row',
-		gap: 12,
-		marginBottom: 16,
-	},
-	statCard: {
+	center: {
 		flex: 1,
+		justifyContent: 'center',
+		alignItems: 'center',
+	},
+	centerContent: {
+		flexGrow: 1,
+		justifyContent: 'center',
+		alignItems: 'center',
+	},
+	loadingText: {
+		marginTop: 12,
+		color: '#666',
+	},
+	errorBlock: {
+		padding: 12,
+		backgroundColor: '#FFE5E5',
+		borderRadius: 8,
+		marginBottom: 12,
+	},
+	errorText: {
+		color: '#C00',
+		fontSize: 14,
+	},
+	userCard: {
 		borderRadius: 12,
+		marginVertical: 6,
 	},
-	statValue: {
-		fontSize: 24,
-		fontWeight: '700',
-		marginTop: 4,
+	userName: {
+		fontSize: 16,
+		fontWeight: '600',
+		marginBottom: 4,
 	},
-	listContent: {
-		paddingBottom: 16,
+	userEmail: {
+		fontSize: 14,
+		color: '#666',
 	},
 	emptyBlock: {
-		marginTop: 40,
 		padding: 20,
-		borderRadius: 12,
-		backgroundColor: '#F5F5F5',
+		justifyContent: 'center',
+		alignItems: 'center',
 	},
 	emptyText: {
 		color: '#999',
-		textAlign: 'center',
 		fontSize: 14,
 	},
 	separator: {
-		height: 8,
-	},
-	noteCard: {
-		borderRadius: 12,
-		backgroundColor: '#FFFFFF',
-	},
-	noteText: {
-		fontSize: 14,
-		color: '#000',
-	},
-	noteDoneText: {
-		fontSize: 14,
-		textDecorationLine: 'line-through',
-		color: '#999',
-	},
-	rightActions: {
-		flexDirection: 'row',
+		height: 4,
 	},
 })
