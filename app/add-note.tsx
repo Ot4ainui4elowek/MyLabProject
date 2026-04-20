@@ -9,12 +9,20 @@ export default function AddNoteScreen() {
 	const router = useRouter()
 	const { addNote } = useNotes()
 	const [inputValue, setInputValue] = useState('')
+	const [saving, setSaving] = useState(false)
 
-	const handleAdd = () => {
+	const handleAdd = async () => {
 		const trimmed = inputValue.trim()
 		if (trimmed) {
-			addNote(trimmed)
-			router.back()
+			setSaving(true)
+			try {
+				await addNote(trimmed)
+				router.back()
+			} catch (error) {
+				console.error('Ошибка добавления заметки:', error)
+			} finally {
+				setSaving(false)
+			}
 		}
 	}
 
@@ -39,6 +47,7 @@ export default function AddNoteScreen() {
 					multiline
 					numberOfLines={8}
 					autoFocus
+					editable={!saving}
 					style={styles.input}
 				/>
 
@@ -46,7 +55,8 @@ export default function AddNoteScreen() {
 					mode='contained'
 					onPress={handleAdd}
 					style={styles.button}
-					disabled={!inputValue.trim()}
+					disabled={!inputValue.trim() || saving}
+					loading={saving}
 				>
 					Добавить
 				</Button>
@@ -55,6 +65,7 @@ export default function AddNoteScreen() {
 					mode='outlined'
 					onPress={handleCancel}
 					style={styles.cancelButton}
+					disabled={saving}
 				>
 					Отмена
 				</Button>

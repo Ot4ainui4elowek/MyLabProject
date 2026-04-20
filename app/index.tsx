@@ -1,13 +1,19 @@
 import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
-import { Appbar, Card, IconButton, Text } from 'react-native-paper'
+import {
+	ActivityIndicator,
+	Appbar,
+	Card,
+	IconButton,
+	Text,
+} from 'react-native-paper'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNotes } from './NotesContext'
 
 export default function NotesScreen() {
 	const router = useRouter()
-	const { notes, addNote, toggleDone, removeNote } = useNotes()
+	const { notes, loading, addNote, toggleDone, removeNote } = useNotes()
 
 	const stats = useMemo(
 		() => ({
@@ -16,6 +22,20 @@ export default function NotesScreen() {
 		}),
 		[notes],
 	)
+
+	if (loading) {
+		return (
+			<SafeAreaView style={styles.root}>
+				<Appbar.Header>
+					<Appbar.Content title='Заметки' />
+				</Appbar.Header>
+				<View style={styles.loadingContainer}>
+					<ActivityIndicator size='large' color='#0066CC' />
+					<Text style={styles.loadingText}>Загрузка заметок...</Text>
+				</View>
+			</SafeAreaView>
+		)
+	}
 
 	return (
 		<SafeAreaView style={styles.root}>
@@ -97,6 +117,17 @@ const styles = StyleSheet.create({
 	container: {
 		flex: 1,
 		padding: 16,
+	},
+	loadingContainer: {
+		flex: 1,
+		justifyContent: 'center',
+		alignItems: 'center',
+		gap: 16,
+	},
+	loadingText: {
+		fontSize: 16,
+		color: '#666',
+		marginTop: 8,
 	},
 	statsRow: {
 		flexDirection: 'row',
