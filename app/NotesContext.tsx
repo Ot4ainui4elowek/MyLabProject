@@ -14,12 +14,13 @@ interface NoteItem {
 	id: string
 	text: string
 	done: boolean
+	imageUri?: string
 }
 
 interface NotesContextType {
 	notes: NoteItem[]
 	loading: boolean
-	addNote: (text: string) => Promise<void>
+	addNote: (text: string, imageUri?: string) => Promise<void>
 	toggleDone: (id: string) => Promise<void>
 	removeNote: (id: string) => Promise<void>
 }
@@ -58,9 +59,9 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 	}, [])
 
 	const addNote = useCallback(
-		async (text: string) => {
+		async (text: string, imageUri?: string) => {
 			const newNotes = [
-				{ id: Date.now().toString(), text, done: false },
+				{ id: Date.now().toString(), text, done: false, imageUri },
 				...notes,
 			]
 			setNotes(newNotes)

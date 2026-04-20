@@ -78,6 +78,12 @@ export default function NotesScreen() {
 					ItemSeparatorComponent={() => <View style={styles.separator} />}
 					renderItem={({ item }) => (
 						<Card style={styles.noteCard} mode='outlined'>
+							{item.imageUri && (
+								<Card.Cover
+									source={{ uri: item.imageUri }}
+									style={[styles.noteImage, item.done && styles.noteImageDone]}
+								/>
+							)}
 							<Card.Title
 								title={item.text}
 								titleNumberOfLines={2}
@@ -163,6 +169,14 @@ const styles = StyleSheet.create({
 	noteCard: {
 		borderRadius: 12,
 		backgroundColor: '#FFFFFF',
+	},
+	noteImage: {
+		height: 150,
+		borderTopLeftRadius: 12,
+		borderTopRightRadius: 12,
+	},
+	noteImageDone: {
+		opacity: 0.5,
 	},
 	noteText: {
 		fontSize: 14,
