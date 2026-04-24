@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as FileSystem from 'expo-file-system'
-
+import { Paths } from 'expo-file-system/src'
 import {
 	createContext,
 	ReactNode,
@@ -9,29 +9,26 @@ import {
 	useEffect,
 	useState,
 } from 'react'
-import { Platform } from 'react-native'
 
-// Dynamic import of expo-notifications - only on native platforms
-let Notifications: any = null
-if (Platform.OS !== 'web') {
-	try {
-		Notifications = require('expo-notifications')
-		Notifications.setNotificationHandler({
-			handleNotification: async () => ({
-				shouldShowAlert: true,
-				shouldPlaySound: true,
-				shouldSetBadge: false,
-				shouldShowBanner: true,
-				shouldShowList: true,
-			}),
-		})
-	} catch (e) {
-		console.warn('Failed to initialize notifications:', e)
-	}
+// Безопасный импорт уведомлений — не крашит если не поддерживается
+let Notifications: typeof import('expo-notifications') | null = null
+try {
+	Notifications = require('expo-notifications')
+	Notifications?.setNotificationHandler({
+		handleNotification: async () => ({
+			shouldShowAlert: true,
+			shouldPlaySound: true,
+			shouldSetBadge: false,
+			shouldShowBanner: true,
+			shouldShowList: true,
+		}),
+	})
+} catch (e) {
+	console.warn('Notifications not available:', e)
 }
 
 const STORAGE_KEY = '@notes_app_v2'
-const IMAGES_DIR = FileSystem.Directory + 'note_images/'
+const IMAGES_DIR = Paths.document.uri + 'note_images/'
 
 export interface NoteItem {
 	id: string
@@ -43,7 +40,6 @@ export interface NoteItem {
 	updatedAt: Date
 }
 
-// For native, just return the URI as-is
 export function getImageUri(uri: string): string {
 	return uri
 }
@@ -85,19 +81,15 @@ export async function saveImagePermanently(tempUri: string): Promise<string> {
 
 async function deleteImageFile(uri: string) {
 	try {
-		if (uri.startsWith(IMAGES_DIR)) {
-			const info = await FileSystem.getInfoAsync(uri)
-			if (info.exists) await FileSystem.deleteAsync(uri)
-		}
+		const info = await FileSystem.getInfoAsync(uri)
+		if (info.exists) await FileSystem.deleteAsync(uri)
 	} catch (e) {
 		console.warn('Не удалось удалить файл:', e)
 	}
 }
 
 async function scheduleNoteNotification(text: string) {
-	// Notifications are not fully supported on web
-	if (Platform.OS === 'web') return
-
+	if (!Notifications) return
 	try {
 		const { status } = await Notifications.requestPermissionsAsync()
 		if (status !== 'granted') return
@@ -107,8 +99,8 @@ async function scheduleNoteNotification(text: string) {
 				body: text.length > 60 ? text.slice(0, 60) + '...' : text,
 			},
 			trigger: {
+				type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
 				seconds: 60,
-				type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, // ✅ правильный тип
 				repeats: false,
 			},
 		})

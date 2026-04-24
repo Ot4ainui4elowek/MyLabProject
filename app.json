@@ -3,7 +3,6 @@
 		"name": "MyLabProject",
 		"slug": "MyLabProject",
 		"version": "1.0.0",
-		"orientation": "portrait",
 		"icon": "./assets/images/icon.png",
 		"scheme": "mylabproject",
 		"userInterfaceStyle": "automatic",
